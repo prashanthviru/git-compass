@@ -111,6 +111,35 @@ test('refUri and parseRefUri round-trip', () => {
   assert.equal(g.parseRefUri(g.refUri(repo.root, 'x.txt', '')).ref, '');
 });
 
+test('showWholeCommit opens the git show output as a read-only diff', async (t) => {
+  const providers = new Map();
+  const expected = await g.git(repo.root, ['show', '--no-ext-diff', '--stat', '--patch', '--format=fuller', shas.second]);
+  t.mock.method(vscode.workspace, 'registerTextDocumentContentProvider', (scheme, provider) => {
+    providers.set(scheme, provider);
+  });
+  const open = t.mock.method(vscode.workspace, 'openTextDocument', async (uri) => {
+    assert.ok(uri instanceof vscode.Uri, 'expected a URI instead of untitled document options');
+    assert.match(uri.path, /\.diff$/);
+    const provider = providers.get(uri.scheme);
+    assert.ok(provider, 'expected a registered content provider');
+    const content = await provider.provideTextDocumentContent(uri);
+    return { getText: () => content };
+  });
+  const show = t.mock.method(vscode.window, 'showTextDocument', async (doc) => {
+    assert.equal(doc.getText(), expected);
+  });
+  g.registerShared({ subscriptions: [] });
+
+  await g.showWholeCommit(repo.root, shas.second);
+  assert.equal(open.mock.callCount(), 1);
+  assert.equal(show.mock.callCount(), 1);
+  const [uri] = open.mock.calls[0].arguments;
+  const provider = providers.get(uri.scheme);
+  assert.equal(await provider.provideTextDocumentContent(uri), expected);
+  const otherRoot = vscode.Uri.from({ scheme: uri.scheme, path: uri.path, query: os.tmpdir() });
+  assert.equal(await provider.provideTextDocumentContent(otherRoot), undefined);
+});
+
 test('toRel always uses forward slashes', () => {
   assert.equal(g.toRel(repo.root, path.join(repo.root, 'dir', 'sub', 'f.js')), 'dir/sub/f.js');
   assert.equal(g.toRel(repo.root, path.join(repo.root, 'top.txt')), 'top.txt');

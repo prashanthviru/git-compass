@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SCHEME = 'git-compass';
+const COMMIT_SCHEME = 'git-compass-commit';
 const STATUS_SCHEME = 'git-compass-status';
 const FS = '\x1f';
 const RS = '\x1e';
@@ -23,6 +24,7 @@ const STATUS_COLOR = {
 
 let gitApi;
 const baseCache = new Map();
+const commitPreviewRoots = new Set();
 
 // Use the git that VS Code's Git extension found (git.path setting, Windows install
 // folders, GitHub Desktop, ...), not only whatever is on PATH.
@@ -183,6 +185,17 @@ const contentProvider = {
     } catch {
       return '';
     }
+  },
+};
+
+const commitProvider = {
+  async provideTextDocumentContent(uri) {
+    const hash = /^\/([0-9a-f]{4,64})\.diff$/i.exec(uri.path)?.[1];
+    const root = uri.query;
+    if (!hash) return undefined;
+    const api = await getGitApi();
+    if (!commitPreviewRoots.has(root) && !api?.repositories.some((repo) => repo.rootUri.fsPath === root)) return undefined;
+    return git(root, ['show', '--no-ext-diff', '--stat', '--patch', '--format=fuller', hash]);
   },
 };
 
@@ -364,8 +377,9 @@ async function commitFiles(root, hash) {
 }
 
 async function showWholeCommit(root, hash) {
-  const content = await git(root, ['show', '--no-ext-diff', '--stat', '--patch', '--format=fuller', hash]);
-  const doc = await vscode.workspace.openTextDocument({ content, language: 'diff' });
+  commitPreviewRoots.add(root);
+  const uri = vscode.Uri.from({ scheme: COMMIT_SCHEME, path: `/${hash}.diff`, query: root });
+  const doc = await vscode.workspace.openTextDocument(uri);
   await vscode.window.showTextDocument(doc, { preview: true });
 }
 
@@ -439,6 +453,7 @@ function onRepoChange(context, listener, delay = 500) {
 function registerShared(context) {
   context.subscriptions.push(
     vscode.workspace.registerTextDocumentContentProvider(SCHEME, contentProvider),
+    vscode.workspace.registerTextDocumentContentProvider(COMMIT_SCHEME, commitProvider),
     vscode.window.registerFileDecorationProvider(decorationProvider)
   );
 }

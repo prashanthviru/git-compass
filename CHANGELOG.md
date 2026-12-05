@@ -4,6 +4,9 @@ All notable changes to Git Compass are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+- Open whole-commit diffs read-only so closing them does not prompt to save.
+
 ## [1.2.1] - 2026-12-05
 
 ### Changed
