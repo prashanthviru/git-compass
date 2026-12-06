@@ -92,3 +92,18 @@ test('listForLaunchpad uses gh for GitHub', async () => {
   assert.deepEqual(await forge.listForLaunchpad('/tmp', 'number'), [[], [], []]);
   assert.deepEqual(calls, ['--author @me', '--search review-requested:@me', '--search assignee:@me']);
 });
+
+test('only Launchpad translates a non-GitHub remote error', async () => {
+  const raw = 'none of the git remotes configured for this repository point to a known GitHub host';
+  forge.setRunners({ gh: async () => { throw new Error(raw); } });
+  state.config['gitCompass.launchpad.provider'] = 'github';
+  await assert.rejects(forge.listForLaunchpad('/tmp', 'number'), /Launchpad shows pull requests for repositories on GitHub or GitLab/);
+  await assert.rejects(forge.gh('/tmp', ['pr', 'checkout', '1']), (err) => err.message === raw);
+  forge.setRunners({ gh: async () => { throw new Error('HTTP 502 Bad Gateway'); } });
+  await assert.rejects(forge.listForLaunchpad('/tmp', 'number'), (err) => err.message === 'HTTP 502 Bad Gateway');
+  state.config['gitCompass.launchpad.provider'] = 'gitlab';
+  forge.setRunners({ glab: async () => { throw new Error('no git remotes found for this repository'); } });
+  await assert.rejects(forge.listForLaunchpad('/tmp', 'number'), /Launchpad shows pull requests for repositories on GitHub or GitLab/);
+  forge.setRunners({ glab: async () => { throw new Error('Install the GitLab CLI (glab) and run glab auth login to see merge requests.'); } });
+  await assert.rejects(forge.listForLaunchpad('/tmp', 'number'), /Install the GitLab CLI/);
+});

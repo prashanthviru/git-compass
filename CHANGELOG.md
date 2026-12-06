@@ -4,6 +4,9 @@ All notable changes to Git Compass are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+- Show a friendly message in Launchpad when a repository's remotes do not point to GitHub or GitLab.
+
 ## [1.2.1] - 2026-12-05
 
 ### Changed

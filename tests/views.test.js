@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const g = require('../git');
 const views = require('../views');
+const forge = require('../forge');
 
 const lines = (n, edit = {}) => Array.from({ length: n }, (_, i) => edit[i] ?? `line ${i + 1}`).join('\n') + '\n';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -71,6 +72,19 @@ after(() => {
 test('registers every view even when a view is turned off', () => {
   for (const id of Object.values(views.VIEW)) assert.ok(state.trees.has(id), id);
   assert.ok(context.subscriptions.length > 20);
+});
+
+test('Launchpad shows a friendly message for an unsupported remote', async () => {
+  state.config['gitCompass.launchpad.provider'] = 'github';
+  forge.setRunners({ gh: async () => { throw new Error('none of the git remotes configured for this repository point to a known GitHub host'); } });
+  try {
+    const [node] = await children('launchpad');
+    assert.equal(node.type, 'message');
+    assert.equal(item('launchpad', node).label, "Launchpad shows pull requests for repositories on GitHub or GitLab. This repository's remotes point somewhere else.");
+  } finally {
+    forge.setRunners();
+    delete state.config['gitCompass.launchpad.provider'];
+  }
 });
 
 test('commits view marks unpushed commits and pages with load more', async () => {
