@@ -6,6 +6,7 @@ All notable changes to Git Compass are listed here. The format follows [Keep a C
 
 ### Fixed
 - Launchpad explains what to do when a repository has no remotes, or when they do not point to a GitHub or GitLab server you are signed in to. Before, it showed a cut-off error from the command line tool.
+- Show Commit opens the commit as a read-only diff named after it, so closing the tab no longer asks you to save.
 
 ## [1.2.2] - 2026-12-24
 
