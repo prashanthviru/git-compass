@@ -2,7 +2,7 @@
   "name": "git-compass",
   "displayName": "Git Compass: Git Graph, Blame, History & PR Launchpad",
   "description": "Free Git toolkit: commit graph, blame, file and line history, worktrees, undo for any Git mistake, a GitHub and GitLab pull request Launchpad and optional AI commit messages. Works on private repos, no account needed.",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "publisher": "Prashanthviru",
   "author": {
     "name": "Prashanth",

@@ -4,6 +4,8 @@ All notable changes to Git Compass are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-27
+
 ### Fixed
 - Launchpad explains what to do when a repository has no remotes, or when they do not point to a GitHub or GitLab server you are signed in to. Before, it showed a cut-off error from the command line tool.
 - Show Commit opens the commit as a read-only diff named after it, so closing the tab no longer asks you to save.
@@ -225,7 +227,8 @@ First public preview.
 - An enable setting for every view and feature.
 - Disabled in untrusted workspaces. Runs on the workspace side in remote setups.
 
-[Unreleased]: https://github.com/prashanthviru/git-compass/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/prashanthviru/git-compass/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/prashanthviru/git-compass/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/prashanthviru/git-compass/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/prashanthviru/git-compass/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/prashanthviru/git-compass/compare/v1.1.0...v1.2.0
